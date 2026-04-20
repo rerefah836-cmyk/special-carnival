@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>محول درجات الحرارة - سيلسيوس إلى فهرنهايت</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: system-ui, -apple-system, 'Segoe UI', sans-serif;
+    background: #f5f4f0;
+    color: #1a1a18;
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 2rem 1rem;
+  }
+  .card {
+    background: #ffffff;
+    border: 0.5px solid rgba(0,0,0,0.12);
+    border-radius: 16px;
+    padding: 2rem 1.5rem;
+    max-width: 520px;
+    width: 100%;
+    box-shadow: 0 2px 12px rgba(0,0,0,0.06);
+  }
+  .title { font-size: 20px; font-weight: 500; text-align: center; margin-bottom: 4px; }
+  .subtitle { font-size: 13px; color: #73726c; text-align: center; margin-bottom: 1.5rem; }
+  .formula-box {
+    background: #f5f4f0;
+    border: 0.5px solid rgba(0,0,0,0.1);
+    border-radius: 12px;
+    padding: 1rem 1.25rem;
+    margin-bottom: 1.5rem;
+    text-align: center;
+  }
+  .formula-label { font-size: 13px; color: #73726c; margin-bottom: 8px; }
+  .formula-text { font-size: 22px; font-weight: 500; letter-spacing: 0.5px; }
+  .therms-row {
+    display: flex;
+    justify-content: center;
+    align-items: flex-end;
+    gap: 2.5rem;
+    margin-bottom: 1.5rem;
+    direction: rtl;
+  }
+  .therm-wrap { display: flex; flex-direction: column; align-items: center; gap: 8px; }
+  .therm-label { font-size: 14px; font-weight: 500; color: #73726c; }
+  .therm-body { position: relative; width: 36px; height: 180px; }
+  .scale-mark { position: absolute; font-size: 11px; color: #73726c; }
+  .tube {
+    position: absolute; left: 50%; transform: translateX(-50%);
+    top: 0; width: 16px; height: 160px;
+    background: #f5f4f0;
+    border: 0.5px solid rgba(0,0,0,0.18);
+    border-radius: 8px 8px 0 0;
+    overflow: hidden;
+  }
+  .tube-fill { position: absolute; bottom: 0; left: 0; right: 0; border-radius: 0; transition: height 0.5s ease; }
+  .c-fill { background: linear-gradient(to top, #D85A30, #EF9F27); }
+  .f-fill { background: linear-gradient(to top, #185FA5, #378ADD); }
+  .bulb {
+    position: absolute; bottom: -14px; left: 50%; transform: translateX(-50%);
+    width: 26px; height: 26px; border-radius: 50%;
+    border: 0.5px solid rgba(0,0,0,0.18);
+  }
+  .c-bulb { background: #D85A30; }
+  .f-bulb { background: #185FA5; }
+  .therm-val { font-size: 22px; font-weight: 500; margin-top: 18px; }
+  .arrow-mid { display: flex; flex-direction: column; align-items: center; gap: 6px; padding-bottom: 40px; }
+  .arrow-label { font-size: 12px; color: #73726c; white-space: nowrap; }
+  .slider-section { margin-bottom: 1.5rem; }
+  .slider-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+  .slider-row span { font-size: 13px; color: #73726c; }
+  #slider-label { font-weight: 500; color: #1a1a18; }
+  input[type=range] {
+    width: 100%; appearance: none; height: 4px;
+    background: #d3d1c7; border-radius: 2px; outline: none;
+  }
+  input[type=range]::-webkit-slider-thumb {
+    appearance: none; width: 18px; height: 18px;
+    background: #1a1a18; border-radius: 50%; cursor: pointer;
+  }
+  .range-labels { display: flex; justify-content: space-between; font-size: 11px; color: #73726c; margin-top: 4px; }
+  .steps-box {
+    background: #f5f4f0;
+    border: 0.5px solid rgba(0,0,0,0.1);
+    border-radius: 12px;
+    padding: 1rem 1.25rem;
+    margin-bottom: 1rem;
+  }
+  .steps-title { font-size: 13px; font-weight: 500; color: #73726c; margin-bottom: 12px; }
+  .step-row {
+    display: flex; justify-content: space-between; align-items: center;
+    font-size: 13px; padding: 6px 0;
+  }
+  .step-row + .step-row { border-top: 0.5px solid rgba(0,0,0,0.08); }
+  .step-name { color: #73726c; }
+  .step-val { font-weight: 500; color: #1a1a18; }
+  .result-row { font-size: 14px; border-top: 0.5px solid rgba(0,0,0,0.12) !important; margin-top: 4px; }
+  .result-row .step-name { font-weight: 500; color: #1a1a18; }
+  #result { font-size: 16px; font-weight: 500; color: #185FA5; }
+  .refs { display: grid; grid-template-columns: repeat(3,1fr); gap: 8px; }
+  .ref-btn {
+    cursor: pointer;
+    background: #f5f4f0;
+    border: 0.5px solid rgba(0,0,0,0.1);
+    border-radius: 8px;
+    padding: 8px;
+    text-align: center;
+    transition: background 0.15s;
+  }
+  .ref-btn:hover { background: #eae8e2; }
+  .ref-sub { font-size: 11px; color: #73726c; margin-bottom: 4px; }
+  .ref-val { font-size: 13px; font-weight: 500; color: #1a1a18; }
+
+  @media (prefers-color-scheme: dark) {
+    body { background: #1a1a18; color: #e8e6de; }
+    .card { background: #262624; border-color: rgba(255,255,255,0.1); box-shadow: none; }
+    .formula-box, .steps-box { background: #1a1a18; border-color: rgba(255,255,255,0.08); }
+    .tube { background: #1a1a18; border-color: rgba(255,255,255,0.15); }
+    input[type=range] { background: #444441; }
+    input[type=range]::-webkit-slider-thumb { background: #e8e6de; }
+    .ref-btn { background: #1a1a18; border-color: rgba(255,255,255,0.08); }
+    .ref-btn:hover { background: #262624; }
+    .title, .formula-text, .therm-val, .step-val, #result { color: #e8e6de; }
+    .subtitle, .therm-label, .formula-label, .steps-title, .scale-mark,
+    .step-name, .arrow-label, .slider-row span, .range-labels span, .ref-sub { color: #888780; }
+    .ref-val { color: #e8e6de; }
+    #slider-label, .result-row .step-name { color: #e8e6de; }
+    #result { color: #85B7EB; }
+  }
+</style>
+</head>
+<body>
+<div class="card">
+  <div class="title">تحويل درجة الحرارة</div>
+  <div class="subtitle">°C إلى °F</div>
+
+  <div class="formula-box">
+    <div class="formula-label">المعادلة الرياضية</div>
+    <div class="formula-text">°F = (°C × 1.8) + 32</div>
+  </div>
+
+  <div class="therms-row">
+    <!-- Celsius -->
+    <div class="therm-wrap">
+      <div class="therm-label">سيلسيوس °C</div>
+      <div class="therm-body">
+        <span class="scale-mark" style="right:-28px;top:10px">100</span>
+        <span class="scale-mark" style="right:-22px;top:55px">75</span>
+        <span class="scale-mark" style="right:-22px;top:100px">50</span>
+        <span class="scale-mark" style="right:-22px;top:145px">25</span>
+        <div class="tube"><div id="c-fill" class="tube-fill c-fill"></div></div>
+        <div class="bulb c-bulb"></div>
+      </div>
+      <div id="c-val" class="therm-val">25°C</div>
+    </div>
+
+    <!-- Arrow -->
+    <div class="arrow-mid">
+      <span class="arrow-label">× 1.8 + 32</span>
+      <svg width="48" height="20" viewBox="0 0 48 20">
+        <defs><marker id="a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M2 1L8 5L2 9" fill="none" stroke="#378ADD" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></marker></defs>
+        <line x1="4" y1="10" x2="40" y2="10" stroke="#378ADD" stroke-width="1.5" marker-end="url(#a)"/>
+      </svg>
+    </div>
+
+    <!-- Fahrenheit -->
+    <div class="therm-wrap">
+      <div class="therm-label">فهرنهايت °F</div>
+      <div class="therm-body">
+        <span class="scale-mark" style="left:-28px;top:10px">212</span>
+        <span class="scale-mark" style="left:-22px;top:55px">167</span>
+        <span class="scale-mark" style="left:-22px;top:100px">122</span>
+        <span class="scale-mark" style="left:-22px;top:145px">77</span>
+        <div class="tube"><div id="f-fill" class="tube-fill f-fill"></div></div>
+        <div class="bulb f-bulb"></div>
+      </div>
+      <div id="f-val" class="therm-val">77°F</div>
+    </div>
+  </div>
+
+  <!-- Slider -->
+  <div class="slider-section">
+    <div class="slider-row">
+      <span>اضبط درجة الحرارة</span>
+      <span id="slider-label">25°C</span>
+    </div>
+    <input type="range" id="temp-range" min="-20" max="100" value="25" oninput="update(this.value)">
+    <div class="range-labels"><span>-20°C</span><span>100°C</span></div>
+  </div>
+
+  <!-- Steps -->
+  <div class="steps-box">
+    <div class="steps-title">خطوات الحل</div>
+    <div class="step-row">
+      <span class="step-name">١. درجة الحرارة بالسيلسيوس</span>
+      <span id="step1" class="step-val">25°C</span>
+    </div>
+    <div class="step-row">
+      <span class="step-name">٢. اضرب في 1.8</span>
+      <span id="step2" class="step-val">25 × 1.8 = 45</span>
+    </div>
+    <div class="step-row">
+      <span class="step-name">٣. أضف 32</span>
+      <span id="step3" class="step-val">45 + 32 = 77</span>
+    </div>
+    <div class="step-row result-row">
+      <span class="step-name">النتيجة</span>
+      <span id="result">77°F</span>
+    </div>
+  </div>
+
+  <!-- Quick refs -->
+  <div class="refs">
+    <div class="ref-btn" onclick="setTemp(0)">
+      <div class="ref-sub">تجمّد الماء</div>
+      <div class="ref-val">0°C = 32°F</div>
+    </div>
+    <div class="ref-btn" onclick="setTemp(37)">
+      <div class="ref-sub">حرارة الجسم</div>
+      <div class="ref-val">37°C = 98.6°F</div>
+    </div>
+    <div class="ref-btn" onclick="setTemp(100)">
+      <div class="ref-sub">غليان الماء</div>
+      <div class="ref-val">100°C = 212°F</div>
+    </div>
+  </div>
+</div>
+
+<script>
+function setTemp(v) {
+  document.getElementById('temp-range').value = v;
+  update(v);
+}
+function update(c) {
+  c = parseFloat(c);
+  const f = parseFloat((c * 1.8 + 32).toFixed(1));
+  const s2 = parseFloat((c * 1.8).toFixed(1));
+
+  document.getElementById('c-val').textContent = c + '°C';
+  document.getElementById('f-val').textContent = f + '°F';
+  document.getElementById('slider-label').textContent = c + '°C';
+  document.getElementById('step1').textContent = c + '°C';
+  document.getElementById('step2').textContent = c + ' × 1.8 = ' + s2;
+  document.getElementById('step3').textContent = s2 + ' + 32 = ' + f;
+  document.getElementById('result').textContent = f + '°F';
+
+  const cPct = Math.max(0, Math.min(100, ((c + 20) / 120) * 100));
+  const fMin = -20 * 1.8 + 32;
+  const fMax = 100 * 1.8 + 32;
+  const fPct = Math.max(0, Math.min(100, ((f - fMin) / (fMax - fMin)) * 100));
+
+  document.getElementById('c-fill').style.height = cPct + '%';
+  document.getElementById('f-fill').style.height = fPct + '%';
+}
+update(25);
+</script>
+</body>
+</html>
